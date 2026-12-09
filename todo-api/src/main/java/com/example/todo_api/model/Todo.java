@@ -1,4 +1,4 @@
-package com.example.todo_api;
+package com.example.todo_api.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

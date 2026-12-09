@@ -1,6 +1,8 @@
-package com.example.todo_api;
+package com.example.todo_api.controller;
 
 
+import com.example.todo_api.model.Todo;
+import com.example.todo_api.repository.TodoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
