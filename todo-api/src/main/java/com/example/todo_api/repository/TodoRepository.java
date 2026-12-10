@@ -7,4 +7,6 @@ import java.util.List;
 
 public interface TodoRepository extends JpaRepository<Todo, Long> {
     List<Todo> id(Long id);
+
+    List<Todo> id(Long id);
 }
