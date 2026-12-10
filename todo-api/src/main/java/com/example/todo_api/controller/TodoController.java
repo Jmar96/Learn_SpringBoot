@@ -1,10 +1,10 @@
 package com.example.todo_api.controller;
 
-
-import com.example.todo_api.model.Todo;
-import com.example.todo_api.repository.TodoRepository;
+import com.example.todo_api.dto.TodoRequest;
+import com.example.todo_api.dto.TodoResponse;
 import com.example.todo_api.service.TodoService;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -13,57 +13,31 @@ import java.util.List;
 @RequestMapping("/api/todos")
 public class TodoController {
 
-//    @Autowired
-//    private TodoRepository repository;
-
     private final TodoService service;
-    private final TodoRepository todoRepository;
 
-    // TodoService na ang naka-inject dito, hindi na TodoRepository
-    public TodoController(TodoService service, TodoRepository todoRepository) {
+    public TodoController(TodoService service) {
         this.service = service;
-        this.todoRepository = todoRepository;
     }
 
-
-    // 1. Create (POST)
     @PostMapping
-    public Todo createTodo(@RequestBody Todo todo){
-//        return repository.save(todo);
-
-        return service.createTodo((todo));
+    public ResponseEntity<TodoResponse> createTodo(@RequestBody TodoRequest request) {
+        TodoResponse created = service.createTodo(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created); // Nagbabalik ng 201 Created!
     }
 
-    // 2. Read All (GET)
     @GetMapping
-    public List<Todo> getAllTodos(){
-//        return repository.findAll();
-
-        return service.getAllTodos();
+    public ResponseEntity<List<TodoResponse>> getAllTodos() {
+        return ResponseEntity.ok(service.getAllTodos());
     }
 
-    // 3. Update (PUT)
     @PutMapping("/{id}")
-    public Todo updateTodo(@PathVariable Long id, @RequestBody Todo updatedTodo){
-//        Todo existing = repository.findById(id).orElseThrow();
-//        existing.setTask(updatedTodo.getTask());
-//        existing.setCompleted(updatedTodo.isCompleted());
-//        return repository.save(existing);
-
-        return service.updateTodo(id, updatedTodo);
+    public ResponseEntity<TodoResponse> updateTodo(@PathVariable Long id, @RequestBody TodoRequest request) {
+        return ResponseEntity.ok(service.updateTodo(id, request));
     }
 
-    // 4. Delete (DELTE)
     @DeleteMapping("/{id}")
-    public String deleteTodo(@PathVariable Long id) {
-//        repository.deleteById(id);
-//        return "Deleted Todo Id: " + id;
-
+    public ResponseEntity<Void> deleteTodo(@PathVariable Long id) {
         service.deleteTodo(id);
-        return "Deleted Todo Id: " + id;
+        return ResponseEntity.noContent().build(); // Standard 204 No Content sa REST API delete
     }
-
-
-
-
 }
