@@ -8,9 +8,14 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: root1234
     ports:
-      - "5433:5432" # 5433 sa Windows para hindi mag-conflict sa local PostgreSQL 18.3 mo na naka-5432!
+      - "5433:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d todo_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   # 2. Spring Boot App Container
   todo-app:
@@ -19,9 +24,9 @@ services:
     ports:
       - "8080:8080"
     depends_on:
-      - postgres-db
+      postgres-db:
+        condition: service_healthy
     environment:
-      # 'postgres-db' ang hostname imbes na 'localhost' dahil nag-uusap sila sa loob ng Docker network
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/todo_db
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: root1234
