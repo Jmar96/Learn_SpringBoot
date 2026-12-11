@@ -1,5 +1,7 @@
 # Spring Boot Todo API
 
+![Java CI](https://github.com/Jmar96/Learn_SpringBoot/actions/workflows/ci.yml/badge.svg)
+
 A simple RESTful API project built with Spring Boot to learn and practice backend development concepts such as CRUD operations, layered architecture, exception handling, DTOs, and database integration.
 
 ## 📚 Project Goal
@@ -16,16 +18,17 @@ Current objectives:
 - Use DTOs for request and response mapping
 - Connect Spring Boot to a database
 - Practice clean code and project structure
+- Write JUnit 5 tests
+- Run automated tests with GitHub Actions CI
 
 Future objectives:
 
-- Add Unit Testing using JUnit
 - Add Integration Testing
 - Implement API documentation using Swagger/OpenAPI
 - Add Authentication and Authorization with Spring Security
 - Create a frontend application using React.js
 - Deploy the application to a cloud platform
-- Learn CI/CD pipelines
+- Add continuous deployment (CD) pipelines
 
 ---
 
@@ -41,10 +44,11 @@ Future objectives:
 - Global Exception Handling
 - Request and Response DTOs
 - Layered Architecture
+- JUnit 5 Unit Testing
+- GitHub Actions Continuous Integration
 
 ### Planned Features
 
-- Unit Testing with JUnit
 - Integration Testing
 - Pagination
 - Sorting
@@ -52,6 +56,7 @@ Future objectives:
 - JWT Authentication
 - React.js Frontend
 - Docker Support
+- Continuous Deployment
 
 ---
 
@@ -117,10 +122,11 @@ Contains the business logic of the application.
 - MySQL / H2 Database
 - Lombok (Optional)
 - Postman
+- JUnit 5
+- GitHub Actions
 
 ### Future Technologies
 
-- JUnit 5
 - Mockito
 - React.js
 - Spring Security
@@ -141,17 +147,33 @@ Contains the business logic of the application.
 
 ---
 
-## 🧪 Future Testing Plans
+## 🧪 Testing
 
-The next phase of this project is to implement automated testing using JUnit.
+The project uses JUnit 5 and Maven to run automated tests.
 
-Planned tests include:
+Run the test suite locally from the repository root:
 
-- Service Layer Testing
-- Repository Testing
-- Controller Testing
-- Integration Testing
-- API Response Validation
+```bash
+cd todo-api
+mvn test
+```
+
+Current tests cover application startup and service behavior. Additional repository, controller, and integration tests can be added under `todo-api/src/test/java`.
+
+---
+
+## ⚙️ Continuous Integration
+
+GitHub Actions automatically runs the JUnit test suite for every push or pull request targeting the `main` branch.
+
+The CI workflow is defined in `.github/workflows/ci.yml` and:
+
+- Checks out the repository
+- Sets up Java 21 using Temurin
+- Caches Maven dependencies
+- Runs `mvn -B test` from the `todo-api` module
+
+The CI status badge at the top of this README shows whether the latest workflow run passed or failed.
 
 ---
 
@@ -178,12 +200,13 @@ Planned features:
 - ✅ DTO Implementation
 - ✅ Exception Handling
 - ✅ Layered Architecture
-- ⏳ JUnit Testing
+- ✅ JUnit Testing
+- ✅ GitHub Actions CI
 - ⏳ Spring Security
 - ⏳ JWT Authentication
 - ⏳ React.js Frontend
 - ⏳ Docker Deployment
-- ⏳ CI/CD Pipeline
+- ⏳ Continuous Deployment
 
 ---
 
