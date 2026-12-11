@@ -1,6 +1,5 @@
 name: Java Spring Boot CI
 
-# Kailan tatakbo ang pipeline? Tuwing may push o pull request sa 'main' branch
 on:
   push:
     branches: [ "main" ]
@@ -9,23 +8,19 @@ on:
 
 jobs:
   build-and-test:
-    # Gagamit ang GitHub ng libreng Ubuntu Linux server sa cloud
     runs-on: ubuntu-latest
 
     steps:
-      # Step 1: Kunin ang latest code mo mula sa repository
       - name: Checkout repository code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
-      # Step 2: Mag-install ng JDK 21 sa Linux server
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '21'
           distribution: 'temurin'
           cache: maven
 
-      # Step 3: Patakbuhin ang lahat ng JUnit tests mo!
       - name: Run JUnit Tests with Maven
-        run: ./mvnw test
-      #
+        working-directory: ./todo-api
+        run: mvn -B test
