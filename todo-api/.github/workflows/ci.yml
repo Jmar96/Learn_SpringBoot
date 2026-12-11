@@ -28,3 +28,4 @@ jobs:
       # Step 3: Patakbuhin ang lahat ng JUnit tests mo!
       - name: Run JUnit Tests with Maven
         run: ./mvnw test
+      #
