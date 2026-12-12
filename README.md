@@ -46,6 +46,7 @@ Future objectives:
 - Layered Architecture
 - JUnit 5 Unit Testing
 - GitHub Actions Continuous Integration
+- Docker Desktop Containerization
 
 ### Planned Features
 
@@ -55,7 +56,6 @@ Future objectives:
 - Search Functionality
 - JWT Authentication
 - React.js Frontend
-- Docker Support
 - Continuous Deployment
 
 ---
@@ -124,6 +124,8 @@ Contains the business logic of the application.
 - Postman
 - JUnit 5
 - GitHub Actions
+- Docker Desktop
+- Docker Compose
 
 ### Future Technologies
 
@@ -131,7 +133,6 @@ Contains the business logic of the application.
 - React.js
 - Spring Security
 - JWT Authentication
-- Docker
 
 ---
 
@@ -177,6 +178,54 @@ The CI status badge at the top of this README shows whether the latest workflow 
 
 ---
 
+## 🐳 Docker
+
+The application has been built and run with Docker Desktop. Docker Compose starts both the Spring Boot API and its PostgreSQL database. The API is available at `http://localhost:8080`, and PostgreSQL is exposed on port `5433`.
+
+Make sure Docker Desktop is installed and running, then run these commands from the repository root:
+
+```bash
+cd todo-api
+
+# Build the application image and start the API and database in the background
+docker compose up --build -d
+
+# Check container status
+docker compose ps
+
+# Follow logs from both services
+docker compose logs -f
+```
+
+Useful day-to-day commands (run from `todo-api`):
+
+```bash
+# Follow logs for only the API
+docker compose logs -f todo-app
+
+# Stop the services without removing their containers
+docker compose stop
+
+# Start stopped services again
+docker compose start
+
+# Rebuild images and recreate services after code or Dockerfile changes
+docker compose up --build -d
+
+# Stop and remove the Compose containers and network
+docker compose down
+```
+
+`docker compose down` keeps the named PostgreSQL data volume, so database data remains available the next time the services start. To also delete the database volume and permanently remove its data, run:
+
+```bash
+docker compose down --volumes
+```
+
+Use the volume-deletion command only when you intend to reset the database. Docker Desktop can also be used to view the running containers, images, logs, and volumes.
+
+---
+
 ## 🌐 Future React.js Frontend
 
 A React.js web application will be developed to interact with this API.
@@ -202,10 +251,10 @@ Planned features:
 - ✅ Layered Architecture
 - ✅ JUnit Testing
 - ✅ GitHub Actions CI
+- ✅ Docker Desktop
 - ⏳ Spring Security
 - ⏳ JWT Authentication
 - ⏳ React.js Frontend
-- ⏳ Docker Deployment
 - ⏳ Continuous Deployment
 
 ---
