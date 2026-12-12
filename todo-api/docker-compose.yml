@@ -1,5 +1,4 @@
 services:
-  # 1. PostgreSQL Database Container
   postgres-db:
     image: postgres:18-alpine
     container_name: todo-postgres
@@ -17,7 +16,6 @@ services:
       timeout: 5s
       retries: 5
 
-  # 2. Spring Boot App Container
   todo-app:
     build: .
     container_name: todo-spring-app
