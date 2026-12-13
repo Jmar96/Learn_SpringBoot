@@ -70,6 +70,36 @@
 			<scope>runtime</scope>
 		</dependency>
 
+		<!-- 1. Spring Security (walang <version> dahil pinapamahalaan na ito ng Spring Boot parent) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
+
+		<!-- 2. JJWT API (kung nailagay mo na ito kanina, huwag nang doblehin) -->
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-api</artifactId>
+			<version>0.13.0</version>
+		</dependency>
+
+		<!-- 3. JJWT Implementation (kailangan sa runtime para sa signing at parsing ng token) -->
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-impl</artifactId>
+			<version>0.13.0</version>
+			<scope>runtime</scope>
+		</dependency>
+
+		<!-- 4. JJWT Jackson (kailangan sa runtime para ma-convert ang JWT claims sa JSON) -->
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-jackson</artifactId>
+			<version>0.13.0</version>
+			<scope>runtime</scope>
+		</dependency>
+
+
 
 	</dependencies>
 
