@@ -225,7 +225,7 @@ docker compose start
 docker compose up --build -d
 
 # Stop and remove the Compose containers and network
-docker compose down
+docker compose down -v
 ```
 
 `docker compose down` keeps the named PostgreSQL data volume, so database data remains available the next time the services start. To also delete the database volume and permanently remove its data, run:
