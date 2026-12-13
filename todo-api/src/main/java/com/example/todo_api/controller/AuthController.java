@@ -1,7 +1,9 @@
 package com.example.todo_api.controller;
 
 import com.example.todo_api.model.AppUser;
+import com.example.todo_api.model.RevokedToken;
 import com.example.todo_api.repository.AppUserRepository;
+import com.example.todo_api.repository.RevokedTokenRepository;
 import com.example.todo_api.security.JwtService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,15 +17,18 @@ import java.util.Map;
 public class AuthController {
 
     private final AppUserRepository userRepository;
+    private final RevokedTokenRepository revokedTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
     public AuthController(
             AppUserRepository userRepository,
+            RevokedTokenRepository revokedTokenRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService
     ) {
         this.userRepository = userRepository;
+        this.revokedTokenRepository = revokedTokenRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
     }
@@ -72,5 +77,31 @@ public class AuthController {
                 "token", token,
                 "message", "Logged In successfully!"
         ));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Map<String, String>> logout(
+            @RequestHeader(value = "Authorization", required = false) String authHeader
+    ) {
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", "Walang Bearer token sa Authorization header."));
+        }
+
+        String token = authHeader.substring(7);
+
+        if (!jwtService.isTokenValid(token)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", "Invalid o expired na ang token."));
+        }
+
+        if (!revokedTokenRepository.existsByToken(token)) {
+            RevokedToken revoked = new RevokedToken();
+            revoked.setToken(token);
+            revoked.setExpiresAt(jwtService.extractExpiration(token));
+            revokedTokenRepository.save(revoked);
+        }
+
+        return ResponseEntity.ok(Map.of("message", "Matagumpay na naka-logout."));
     }
 }

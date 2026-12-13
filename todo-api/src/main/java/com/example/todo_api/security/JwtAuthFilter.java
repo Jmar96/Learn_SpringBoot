@@ -1,6 +1,7 @@
 package com.example.todo_api.security;
 
 import com.example.todo_api.repository.AppUserRepository;
+import com.example.todo_api.repository.RevokedTokenRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -19,10 +20,16 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final AppUserRepository userRepository;
+    private final RevokedTokenRepository revokedTokenRepository;
 
-    public JwtAuthFilter(JwtService jwtService, AppUserRepository userRepository) {
+    public JwtAuthFilter(
+            JwtService jwtService,
+            AppUserRepository userRepository,
+            RevokedTokenRepository revokedTokenRepository
+    ) {
         this.jwtService = jwtService;
         this.userRepository = userRepository;
+        this.revokedTokenRepository = revokedTokenRepository;
     }
 
     @Override
@@ -41,7 +48,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         String token = authHeader.substring(7);
 
-        if (jwtService.isTokenValid(token) && SecurityContextHolder.getContext().getAuthentication() == null) {
+        boolean notRevoked = !revokedTokenRepository.existsByToken(token);
+
+        if (notRevoked
+                && jwtService.isTokenValid(token)
+                && SecurityContextHolder.getContext().getAuthentication() == null) {
+
             String username = jwtService.extractUsername(token);
 
             userRepository.findByUsername(username).ifPresent(user -> {
