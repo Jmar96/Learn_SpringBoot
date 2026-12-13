@@ -68,6 +68,9 @@ public class AuthController {
         }
 
         String token = jwtService.issueToken(user.getUsername());
-        return ResponseEntity.ok(Map.of("token", token));
+        return ResponseEntity.ok(Map.of(
+                "token", token,
+                "message", "Logged In successfully!"
+        ));
     }
 }
