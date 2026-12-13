@@ -50,6 +50,7 @@ Future objectives:
 - Spring Security with stateless JWT authentication
 - User registration, login, and logout
 - Protected Todo endpoints requiring a valid JWT
+- Automatic cleanup of expired revoked JWTs
 
 ### Planned Features
 
@@ -157,6 +158,8 @@ Contains the business logic of the application.
 | POST | /api/auth/logout | Revoke the supplied JWT |
 
 The Todo endpoints require a valid JWT sent in the `Authorization` header as a Bearer token. Registration and login are public.
+
+After logout, the JWT is revoked and stored until it expires. A scheduled cleanup removes expired revoked-token records from the database every hour. Scheduling is enabled with `@EnableScheduling`, and the cleanup task runs with `@Scheduled`.
 
 ---
 
