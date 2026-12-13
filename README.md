@@ -171,7 +171,7 @@ Run the test suite locally from the repository root:
 
 ```bash
 cd todo-api
-mvn test
+./mvnw test
 ```
 
 Current tests cover application startup and service behavior. Additional repository, controller, and integration tests can be added under `todo-api/src/test/java`.
