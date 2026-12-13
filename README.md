@@ -20,12 +20,12 @@ Current objectives:
 - Practice clean code and project structure
 - Write JUnit 5 tests
 - Run automated tests with GitHub Actions CI
+- Secure API endpoints with Spring Security and JWT authentication
 
 Future objectives:
 
 - Add Integration Testing
 - Implement API documentation using Swagger/OpenAPI
-- Add Authentication and Authorization with Spring Security
 - Create a frontend application using React.js
 - Deploy the application to a cloud platform
 - Add continuous deployment (CD) pipelines
@@ -47,6 +47,9 @@ Future objectives:
 - JUnit 5 Unit Testing
 - GitHub Actions Continuous Integration
 - Docker Desktop Containerization
+- Spring Security with stateless JWT authentication
+- User registration, login, and logout
+- Protected Todo endpoints requiring a valid JWT
 
 ### Planned Features
 
@@ -54,7 +57,6 @@ Future objectives:
 - Pagination
 - Sorting
 - Search Functionality
-- JWT Authentication
 - React.js Frontend
 - Continuous Deployment
 
@@ -126,13 +128,13 @@ Contains the business logic of the application.
 - GitHub Actions
 - Docker Desktop
 - Docker Compose
+- Spring Security
+- JSON Web Tokens (JWT)
 
 ### Future Technologies
 
 - Mockito
 - React.js
-- Spring Security
-- JWT Authentication
 
 ---
 
@@ -145,6 +147,16 @@ Contains the business logic of the application.
 | GET | /api/todos/{id} | Get Todo by ID |
 | PUT | /api/todos/{id} | Update Todo |
 | DELETE | /api/todos/{id} | Delete Todo |
+
+### Authentication Endpoints
+
+| Method | Endpoint | Description |
+|----------|----------|----------|
+| POST | /api/auth/register | Register a user |
+| POST | /api/auth/login | Authenticate and receive a JWT |
+| POST | /api/auth/logout | Revoke the supplied JWT |
+
+The Todo endpoints require a valid JWT sent in the `Authorization` header as a Bearer token. Registration and login are public.
 
 ---
 
@@ -252,8 +264,8 @@ Planned features:
 - ✅ JUnit Testing
 - ✅ GitHub Actions CI
 - ✅ Docker Desktop
-- ⏳ Spring Security
-- ⏳ JWT Authentication
+- ✅ Spring Security
+- ✅ JWT Authentication
 - ⏳ React.js Frontend
 - ⏳ Continuous Deployment
 
