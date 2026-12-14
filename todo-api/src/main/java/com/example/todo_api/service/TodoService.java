@@ -27,7 +27,7 @@ public class TodoService {
     public TodoResponse createTodo(TodoRequest request) {
         // New (implementing DTO and Exceptions
         if (request.task() == null || request.task().trim().isEmpty()) {
-            throw new IllegalArgumentException("Hindi pwedeng blangko ang task!");
+            throw new IllegalArgumentException("Blank task is not allowed!");
         }
 
         AppUser currentUser = getCurrentUser();
@@ -56,10 +56,10 @@ public class TodoService {
     public TodoResponse updateTodo(Long id, TodoRequest request) {
         String username = getCurrentUsername();
         Todo existing = repository.findByIdAndUserUsername(id, username)
-                .orElseThrow(() -> new ResourceNotFoundException("Walang Todo na may ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("There's Todo with the ID: " + id));
 
         if (request.task() == null || request.task().trim().isEmpty()) {
-            throw new IllegalArgumentException("Hindi pwedeng blangko ang task!");
+            throw new IllegalArgumentException("Blank task is not allowed!");
         }
 
         existing.setTask(request.task().trim());
@@ -72,7 +72,7 @@ public class TodoService {
     public void deleteTodo(Long id) {
         String username = getCurrentUsername();
         Todo existing = repository.findByIdAndUserUsername(id, username)
-                .orElseThrow(() -> new ResourceNotFoundException("Hindi ma-delete, walang Todo na may ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Can't delete, there's no Todo with the ID: " + id));
 
         repository.delete(existing);
     }
@@ -84,7 +84,7 @@ public class TodoService {
     private AppUser getCurrentUser() {
         String username = getCurrentUsername();
         return userRepository.findByUsername(username)
-                .orElseThrow(() -> new ResourceNotFoundException("Hindi mahanap ang user: " + username));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + username));
     }
 
     // Helper method para hindi paulit-ulit ang conversion

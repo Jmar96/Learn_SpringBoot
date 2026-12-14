@@ -40,13 +40,13 @@ public class AuthController {
         if (request.username() == null || request.username().trim().isEmpty()
                 || request.password() == null || request.password().isBlank()) {
             return ResponseEntity.badRequest()
-                    .body(Map.of("message", "Kailangan ang username at password."));
+                    .body(Map.of("message", "Username and password are required."));
         }
 
         String cleanUsername = request.username().trim();
         if (userRepository.findByUsername(cleanUsername).isPresent()) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("message", "Ginagamit na ang username na iyan."));
+                    .body(Map.of("message", "The username is already in use."));
         }
 
         AppUser user = new AppUser();
@@ -55,27 +55,27 @@ public class AuthController {
         userRepository.save(user);
 
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(Map.of("message", "Matagumpay na na-register ang user."));
+                .body(Map.of("message", "User registered successfully."));
     }
 
     @PostMapping("/login")
     public ResponseEntity<Map<String, String>> login(@RequestBody AuthRequest request) {
         if (request.username() == null || request.password() == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("message", "Maling username o password."));
+                    .body(Map.of("message", "Incorrect username or password."));
         }
 
         AppUser user = userRepository.findByUsername(request.username().trim()).orElse(null);
 
         if (user == null || !passwordEncoder.matches(request.password(), user.getPassword())) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("message", "Maling username o password."));
+                    .body(Map.of("message", "Incorrect username or password."));
         }
 
         String token = jwtService.issueToken(user.getUsername());
         return ResponseEntity.ok(Map.of(
                 "token", token,
-                "message", "Logged In successfully!"
+                "message", "Logged in successfully!"
         ));
     }
 
@@ -85,14 +85,14 @@ public class AuthController {
     ) {
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             return ResponseEntity.badRequest()
-                    .body(Map.of("message", "Walang Bearer token sa Authorization header."));
+                    .body(Map.of("message", "No Bearer token in the Authorization header."));
         }
 
         String token = authHeader.substring(7);
 
         if (!jwtService.isTokenValid(token)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("message", "Invalid o expired na ang token."));
+                    .body(Map.of("message", "The token is invalid or expired."));
         }
 
         if (!revokedTokenRepository.existsByToken(token)) {
@@ -102,6 +102,6 @@ public class AuthController {
             revokedTokenRepository.save(revoked);
         }
 
-        return ResponseEntity.ok(Map.of("message", "Matagumpay na naka-logout."));
+        return ResponseEntity.ok(Map.of("message", "Logged out successfully."));
     }
 }

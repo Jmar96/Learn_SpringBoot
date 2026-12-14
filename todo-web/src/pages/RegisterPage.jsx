@@ -23,14 +23,14 @@ export default function RegisterPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.message || "Hindi ma-register ang account.");
+        setError(data.message || "Unable to register the account.");
         return;
       }
 
-      alert("Account created! Mag-login ka na ngayon.");
+      alert("Account created! Log in now.");
       navigate("/login");
     } catch {
-      setError("Hindi makakonekta sa Spring Boot server (port 8080).");
+      setError("Unable to connect to the Spring Boot server (port 8080).");
     }
   }
 
@@ -65,7 +65,7 @@ export default function RegisterPage() {
       </form>
 
       <p className="auth-footer">
-        May account na? <Link to="/login">Mag-login dito</Link>
+        Already have an account? <Link to="/login">Log in here</Link>
       </p>
     </div>
   );

@@ -25,7 +25,7 @@ public class TokenCleanupScheduler {
     public void deleteExpiredTokens() {
         long deletedCount = revokedTokenRepository.deleteByExpiresAtBefore(Instant.now());
         if (deletedCount > 0) {
-            log.info("Nabura ang {} expired revoked token(s).", deletedCount);
+            log.info("Deleted {} expired revoked token(s).", deletedCount);
         }
     }
 }

@@ -54,11 +54,11 @@ class TodoServiceTest {
         juan.setUsername("juan");
 
         // 1. ARRANGE (Ihanda ang input at ang fake na sagot ng database)
-        TodoRequest request = new TodoRequest("Mag-aral ng JUnit", false);
+        TodoRequest request = new TodoRequest("Study JUnit", false);
 
         Todo savedEntity = new Todo();
         savedEntity.setId(1L);
-        savedEntity.setTask("Mag-aral ng JUnit");
+        savedEntity.setTask("Study JUnit");
         savedEntity.setCompleted(false);
         savedEntity.setUser(juan);
 
@@ -71,7 +71,7 @@ class TodoServiceTest {
         // 3. ASSERT (I-verify kung tama ang lumabas)
         assertNotNull(response);
         assertEquals(1L, response.id());
-        assertEquals("Mag-aral ng JUnit", response.task());
+        assertEquals("Study JUnit", response.task());
         assertFalse(response.completed());
 
         //Make sure na tinawag nang 1 beses ang repository.save()
@@ -89,7 +89,7 @@ class TodoServiceTest {
                 () -> service.createTodo(blankRequest)
         );
 
-        assertEquals("Hindi pwedeng blangko ang task!", exception.getMessage());
+        assertEquals("Blank task is not allowed!", exception.getMessage());
         // Siguraduhing HINDI nag-save sa database dahil nag-error agad
         verify(repository, never()).save(any());
     }

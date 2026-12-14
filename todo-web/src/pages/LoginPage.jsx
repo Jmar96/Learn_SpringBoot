@@ -23,7 +23,7 @@ export default function LoginPage({ onLoginSuccess }) {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.message || "Maling username o password.");
+        setError(data.message || "Incorrect username or password.");
         return;
       }
 
@@ -31,7 +31,7 @@ export default function LoginPage({ onLoginSuccess }) {
       onLoginSuccess(data.token);
       navigate("/todos");
     } catch {
-      setError("Hindi makakonekta sa Spring Boot server (port 8080).");
+      setError("Unable to connect to the Spring Boot server (port 8080).");
     }
   }
 
@@ -66,7 +66,7 @@ export default function LoginPage({ onLoginSuccess }) {
       </form>
 
       <p className="auth-footer">
-        Wala pang account? <Link to="/register">Mag-register dito</Link>
+        Don't have an account? <Link to="/register">Register here</Link>
       </p>
     </div>
   );

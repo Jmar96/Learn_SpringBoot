@@ -33,7 +33,7 @@ export default function TodosPage({ onLogout }) {
       const data = await res.json();
       setTodos(data);
     } catch {
-      setError("Hindi ma-load ang todos mula sa server.");
+      setError("Unable to load todos from the server.");
     }
   }
 
@@ -54,7 +54,7 @@ export default function TodosPage({ onLogout }) {
       setNewTask("");
     } else {
       const errData = await res.json();
-      setError(errData.message || "Hindi na-save ang task.");
+      setError(errData.message || "Unable to save the task.");
     }
   }
 
@@ -84,7 +84,7 @@ export default function TodosPage({ onLogout }) {
 
   async function handleSaveEdit(todo) {
     if (!editingText.trim()) {
-      setError("Hindi pwedeng blangko ang edited task.");
+      setError("The edited task cannot be blank.");
       return;
     }
 
@@ -100,7 +100,7 @@ export default function TodosPage({ onLogout }) {
       cancelEditing();
     } else {
       const errData = await res.json();
-      setError(errData.message || "Hindi na-update ang task.");
+      setError(errData.message || "Unable to update the task.");
     }
   }
 
@@ -138,7 +138,7 @@ export default function TodosPage({ onLogout }) {
         <input
           type="text"
           className="text-input"
-          placeholder="Maglagay ng bagong task..."
+          placeholder="Enter a new task..."
           value={newTask}
           onChange={(e) => setNewTask(e.target.value)}
         />
@@ -148,7 +148,7 @@ export default function TodosPage({ onLogout }) {
       </form>
 
       {todos.length === 0 ? (
-        <p style={{ color: "#6b7280" }}>Wala ka pang tasks. Magdagdag sa itaas!</p>
+        <p style={{ color: "#6b7280" }}>You don't have any tasks yet. Add one above!</p>
       ) : (
         <ul className="todo-list">
           {todos.map((todo) => (
