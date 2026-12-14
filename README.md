@@ -21,12 +21,12 @@ Current objectives:
 - Write JUnit 5 tests
 - Run automated tests with GitHub Actions CI
 - Secure API endpoints with Spring Security and JWT authentication
+- Build a React.js web app with Vite to view and manage Todos
 
 Future objectives:
 
 - Add Integration Testing
 - Implement API documentation using Swagger/OpenAPI
-- Create a frontend application using React.js
 - Deploy the application to a cloud platform
 - Add continuous deployment (CD) pipelines
 
@@ -51,6 +51,7 @@ Future objectives:
 - User registration, login, and logout
 - Protected Todo endpoints requiring a valid JWT
 - Automatic cleanup of expired revoked JWTs
+- React.js and Vite web app for registering, logging in, and viewing and managing Todos
 
 ### Planned Features
 
@@ -58,7 +59,6 @@ Future objectives:
 - Pagination
 - Sorting
 - Search Functionality
-- React.js Frontend
 - Continuous Deployment
 
 ---
@@ -72,7 +72,7 @@ Learn_SpringBoot/
 │       └── ci.yml                         # Runs Maven tests on pushes and pull requests to main
 ├── .gitignore                              # Excludes generated Java/build artifacts
 ├── README.md                              # Project overview, setup, API, Docker, and CI documentation
-└── todo-api/
+├── todo-api/                               # Spring Boot REST API and PostgreSQL database service
     ├── .gitattributes                      # Sets consistent line endings for wrapper scripts
     ├── .gitignore                          # Excludes module build output and IDE files
     ├── Dockerfile                         # Multi-stage image build for the Spring Boot application
@@ -120,9 +120,34 @@ Learn_SpringBoot/
             │       └── TodoServiceTest.java # Unit tests for Todo service behavior
             └── resources/
                 └── application.properties   # H2 in-memory database and test JWT settings
+└── todo-web/                               # React 19 frontend built with Vite
+    ├── .gitignore                          # Ignores node_modules, build output, and local files
+    ├── eslint.config.js                    # JavaScript and React lint rules
+    ├── index.html                          # Vite HTML entry point
+    ├── package.json                        # npm scripts and frontend dependencies
+    ├── package-lock.json                   # Locked npm dependency versions
+    ├── README.md                           # Vite starter documentation
+    ├── vite.config.js                      # Vite configuration with the React plugin
+    ├── public/
+    │   ├── favicon.svg                     # Browser tab icon
+    │   └── icons.svg                       # SVG icon definitions
+    └── src/
+        ├── App.jsx                         # Routes users between login, registration, and Todo pages
+        ├── api.js                          # Shared API URL and JWT authorization headers
+        ├── App.css                         # Styles for the authentication and Todo pages
+        ├── index.css                       # Vite starter global styles (not currently imported)
+        ├── main.jsx                        # React application entry point and router mount
+        ├── pages/
+        │   ├── LoginPage.jsx               # Login form and JWT session setup
+        │   ├── RegisterPage.jsx            # New account registration form
+        │   └── TodosPage.jsx               # View, add, edit, complete, and delete Todos
+        └── assets/
+            ├── hero.png                    # Image asset
+            ├── react.svg                   # React logo asset
+            └── vite.svg                    # Vite logo asset
 ```
 
-The `todo-api` directory is the Maven module. Runtime code is under `src/main`, while tests and their isolated H2 configuration are under `src/test`. Generated build output and local IDE configuration are not shown.
+The `todo-api` directory is the Maven module. Runtime code is under `src/main`, while tests and their isolated H2 configuration are under `src/test`. The `todo-web` directory contains the separate React/Vite frontend. Generated build output, installed dependencies, and local IDE configuration are not shown.
 
 ---
 
@@ -142,11 +167,13 @@ The `todo-api` directory is the Maven module. Runtime code is under `src/main`, 
 - Docker Compose
 - Spring Security
 - JSON Web Tokens (JWT)
+- React
+- Vite
+- Node.js and npm
 
 ### Future Technologies
 
 - Mockito
-- React.js
 
 ---
 
@@ -238,8 +265,8 @@ docker compose start
 # Rebuild images and recreate services after code or Dockerfile changes
 docker compose up --build -d
 
-# Stop and remove the Compose containers and network
-docker compose down -v
+# Stop and remove the Compose containers and network (keeps database data)
+docker compose down
 ```
 
 `docker compose down` keeps the named PostgreSQL data volume, so database data remains available the next time the services start. To also delete the database volume and permanently remove its data, run:
@@ -252,19 +279,44 @@ Use the volume-deletion command only when you intend to reset the database. Dock
 
 ---
 
-## 🌐 Future React.js Frontend
+## 🌐 React.js + Vite Web App
 
-A React.js web application will be developed to interact with this API.
+The project includes a simple React.js web app built with Vite. It connects to the Spring Boot API to register and log in users, view their Todos, add tasks, mark them complete, and delete them. The frontend calls the API at `http://localhost:8080`, so start the backend and PostgreSQL first.
 
-Planned features:
+### Run the app locally
 
-- Todo Dashboard
-- Add Todo Form
-- Edit Todo
-- Delete Todo
-- Search and Filtering
-- Responsive Design
-- Authentication
+Make sure Docker Desktop and Node.js/npm are installed. Open two terminals from the repository root.
+
+In the first terminal, start the API and database:
+
+```bash
+cd todo-api
+docker compose up --build -d
+```
+
+In the second terminal, install the frontend dependencies and start Vite:
+
+```bash
+cd todo-web
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite (by default, `http://localhost:5173`). Keep both the backend containers and Vite development server running while using the web app.
+
+### Other frontend commands
+
+Run these from `todo-web`:
+
+```bash
+# Create an optimized production build in dist/
+npm run build
+
+# Preview the production build locally (run npm run build first)
+npm run preview
+```
+
+Stop the Vite server with `Ctrl+C`. To stop the backend, run `docker compose down` from `todo-api`; this leaves the PostgreSQL data volume intact.
 
 ---
 
@@ -280,7 +332,7 @@ Planned features:
 - ✅ Docker Desktop
 - ✅ Spring Security
 - ✅ JWT Authentication
-- ⏳ React.js Frontend
+- ✅ React.js + Vite Web App
 - ⏳ Continuous Deployment
 
 ---
