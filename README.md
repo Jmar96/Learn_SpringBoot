@@ -66,52 +66,63 @@ Future objectives:
 ## 🏗️ Project Structure
 
 ```text
-src/main/java/com/example/todo_api
-│
-├── controller
-│   └── TodoController.java
-│
-├── dto
-│   ├── TodoRequest.java
-│   └── TodoResponse.java
-│
-├── exception
-│   ├── GlobalExceptionHandler.java
-│   └── ResourceNotFoundException.java
-│
-├── model
-│   └── Todo.java
-│
-├── repository
-│   └── TodoRepository.java
-│
-├── service
-│   └── TodoService.java
-│
-└── TodoApiApplication.java
+Learn_SpringBoot/
+├── .github/
+│   └── workflows/
+│       └── ci.yml                         # Runs Maven tests on pushes and pull requests to main
+├── .gitignore                              # Excludes generated Java/build artifacts
+├── README.md                              # Project overview, setup, API, Docker, and CI documentation
+└── todo-api/
+    ├── .gitattributes                      # Sets consistent line endings for wrapper scripts
+    ├── .gitignore                          # Excludes module build output and IDE files
+    ├── Dockerfile                         # Multi-stage image build for the Spring Boot application
+    ├── docker-compose.yml                 # Runs the API and PostgreSQL with a persistent data volume
+    ├── HELP.md                             # Spring Initializr references and setup notes
+    ├── pom.xml                             # Maven dependencies, Java version, and build configuration
+    ├── mvnw                                # Maven Wrapper for macOS/Linux
+    ├── mvnw.cmd                            # Maven Wrapper for Windows
+    ├── .mvn/wrapper/
+    │   └── maven-wrapper.properties        # Maven Wrapper distribution configuration
+    └── src/
+        ├── main/
+        │   ├── java/com/example/todo_api/
+        │   │   ├── TodoApiApplication.java # Application entry point; enables scheduled tasks
+        │   │   ├── controller/
+        │   │   │   ├── AuthController.java # User registration, login, and logout endpoints
+        │   │   │   └── TodoController.java # REST endpoints for Todo operations
+        │   │   ├── dto/
+        │   │   │   ├── TodoRequest.java    # Todo data accepted from API requests
+        │   │   │   └── TodoResponse.java   # Todo data returned by the API
+        │   │   ├── exception/
+        │   │   │   ├── GlobalExceptionHandler.java # Maps application errors to HTTP responses
+        │   │   │   └── ResourceNotFoundException.java # Exception for missing resources
+        │   │   ├── model/
+        │   │   │   ├── AppUser.java         # User entity and stored password hash
+        │   │   │   ├── RevokedToken.java    # Revoked JWT and its expiration time
+        │   │   │   └── Todo.java            # Todo entity associated with its owner
+        │   │   ├── repository/
+        │   │   │   ├── AppUserRepository.java # User persistence and username lookup
+        │   │   │   ├── RevokedTokenRepository.java # Revoked-token lookup and expiry cleanup
+        │   │   │   └── TodoRepository.java  # Todo persistence scoped to its owner
+        │   │   ├── security/
+        │   │   │   ├── JwtAuthFilter.java   # Validates Bearer tokens and authenticates requests
+        │   │   │   ├── JwtService.java      # Creates, validates, and reads JWTs
+        │   │   │   ├── SecurityConfig.java  # Configures stateless security, password hashing, and CORS
+        │   │   │   └── TokenCleanupScheduler.java # Deletes expired revoked-token records hourly
+        │   │   └── service/
+        │   │       └── TodoService.java     # Todo business logic and user-specific access
+        │   └── resources/
+        │       └── application.properties   # PostgreSQL connection and application/JWT settings
+        └── test/
+            ├── java/com/example/todo_api/
+            │   ├── TodoApiApplicationTests.java # Spring application context test
+            │   └── service/
+            │       └── TodoServiceTest.java # Unit tests for Todo service behavior
+            └── resources/
+                └── application.properties   # H2 in-memory database and test JWT settings
 ```
 
----
-
-## 📂 Package Responsibilities
-
-### controller
-Handles incoming HTTP requests and returns responses to clients.
-
-### dto
-Contains request and response objects used for data transfer between the client and API.
-
-### exception
-Contains custom exceptions and global exception handlers.
-
-### model
-Represents the application's data entities.
-
-### repository
-Handles database operations using Spring Data JPA.
-
-### service
-Contains the business logic of the application.
+The `todo-api` directory is the Maven module. Runtime code is under `src/main`, while tests and their isolated H2 configuration are under `src/test`. Generated build output and local IDE configuration are not shown.
 
 ---
 
