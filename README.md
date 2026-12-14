@@ -72,11 +72,11 @@ Learn_SpringBoot/
 │       └── ci.yml                         # Runs Maven tests on pushes and pull requests to main
 ├── .gitignore                              # Excludes generated Java/build artifacts
 ├── README.md                              # Project overview, setup, API, Docker, and CI documentation
-├── todo-api/                               # Spring Boot REST API and PostgreSQL database service
+├── docker-compose.yml                     # Runs the PostgreSQL, Spring Boot API, and React/Nginx services
+├── todo-api/                               # Spring Boot REST API module
     ├── .gitattributes                      # Sets consistent line endings for wrapper scripts
     ├── .gitignore                          # Excludes module build output and IDE files
     ├── Dockerfile                         # Multi-stage image build for the Spring Boot application
-    ├── docker-compose.yml                 # Runs the API and PostgreSQL with a persistent data volume
     ├── HELP.md                             # Spring Initializr references and setup notes
     ├── pom.xml                             # Maven dependencies, Java version, and build configuration
     ├── mvnw                                # Maven Wrapper for macOS/Linux
@@ -121,9 +121,12 @@ Learn_SpringBoot/
             └── resources/
                 └── application.properties   # H2 in-memory database and test JWT settings
 └── todo-web/                               # React 19 frontend built with Vite
+    ├── .dockerignore                       # Excludes dependencies, build output, and Git files from image context
     ├── .gitignore                          # Ignores node_modules, build output, and local files
+    ├── Dockerfile                         # Builds the frontend and serves it with Nginx
     ├── eslint.config.js                    # JavaScript and React lint rules
     ├── index.html                          # Vite HTML entry point
+    ├── nginx.conf                          # Nginx config with SPA route fallback
     ├── package.json                        # npm scripts and frontend dependencies
     ├── package-lock.json                   # Locked npm dependency versions
     ├── README.md                           # Vite starter documentation
@@ -147,7 +150,7 @@ Learn_SpringBoot/
             └── vite.svg                    # Vite logo asset
 ```
 
-The `todo-api` directory is the Maven module. Runtime code is under `src/main`, while tests and their isolated H2 configuration are under `src/test`. The `todo-web` directory contains the separate React/Vite frontend. Generated build output, installed dependencies, and local IDE configuration are not shown.
+The `todo-api` directory is the Maven module. Runtime code is under `src/main`, while tests and their isolated H2 configuration are under `src/test`. The `todo-web` directory contains the React/Vite frontend and its Nginx container setup. The root `docker-compose.yml` orchestrates the database, API, and frontend. Generated build output, installed dependencies, and local IDE configuration are not shown.
 
 ---
 
@@ -233,28 +236,28 @@ The CI status badge at the top of this README shows whether the latest workflow 
 
 ## 🐳 Docker
 
-The application has been built and run with Docker Desktop. Docker Compose starts both the Spring Boot API and its PostgreSQL database. The API is available at `http://localhost:8080`, and PostgreSQL is exposed on port `5433`.
+The full stack has been built, deployed, and tested locally with Docker Desktop on my PC. The root Compose file starts PostgreSQL, the Spring Boot API, and the React frontend served by Nginx. The web app is available at `http://localhost:5173`, the API at `http://localhost:8080`, and PostgreSQL on port `5433`.
 
-Make sure Docker Desktop is installed and running, then run these commands from the repository root:
+Make sure Docker Desktop is installed and running. Run these commands from the repository root:
 
 ```bash
-cd todo-api
-
-# Build the application image and start the API and database in the background
+# Build the images and start all services in the background
 docker compose up --build -d
 
 # Check container status
 docker compose ps
 
-# Follow logs from both services
+# Follow logs from all services
 docker compose logs -f
 ```
 
-Useful day-to-day commands (run from `todo-api`):
+Useful day-to-day commands (run from the repository root):
 
 ```bash
-# Follow logs for only the API
+# Follow logs for an individual service
+docker compose logs -f postgres-db
 docker compose logs -f todo-app
+docker compose logs -f todo-web
 
 # Stop the services without removing their containers
 docker compose stop
@@ -265,11 +268,11 @@ docker compose start
 # Rebuild images and recreate services after code or Dockerfile changes
 docker compose up --build -d
 
-# Stop and remove the Compose containers and network (keeps database data)
+# Stop and remove the containers and network (keeps database data)
 docker compose down
 ```
 
-`docker compose down` keeps the named PostgreSQL data volume, so database data remains available the next time the services start. To also delete the database volume and permanently remove its data, run:
+`docker compose down` keeps the PostgreSQL data volume. To permanently delete the database data as well, run this from the repository root:
 
 ```bash
 docker compose down --volumes
@@ -283,15 +286,24 @@ Use the volume-deletion command only when you intend to reset the database. Dock
 
 The project includes a simple React.js web app built with Vite. It connects to the Spring Boot API to register and log in users, view their Todos, add tasks, mark them complete, and delete them. The frontend calls the API at `http://localhost:8080`, so start the backend and PostgreSQL first.
 
-### Run the app locally
+### Run the full stack with Docker
 
-Make sure Docker Desktop and Node.js/npm are installed. Open two terminals from the repository root.
-
-In the first terminal, start the API and database:
+From the repository root, build and start the database, API, and Nginx frontend:
 
 ```bash
-cd todo-api
 docker compose up --build -d
+```
+
+Open `http://localhost:5173` to use the web app.
+
+### Run the frontend in Vite development mode
+
+Make sure Docker Desktop and Node.js/npm are installed. To use Vite's development server instead of the Nginx frontend container, open two terminals from the repository root.
+
+In the first terminal, start only PostgreSQL and the API:
+
+```bash
+docker compose up --build -d postgres-db todo-app
 ```
 
 In the second terminal, install the frontend dependencies and start Vite:
@@ -302,7 +314,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite (by default, `http://localhost:5173`). Keep both the backend containers and Vite development server running while using the web app.
+Open `http://localhost:5173`. Do not start the Compose `todo-web` service at the same time as Vite; both use port `5173`.
 
 ### Other frontend commands
 
@@ -316,7 +328,7 @@ npm run build
 npm run preview
 ```
 
-Stop the Vite server with `Ctrl+C`. To stop the backend, run `docker compose down` from `todo-api`; this leaves the PostgreSQL data volume intact.
+Stop the Vite server with `Ctrl+C`. To stop the Compose services, run `docker compose down` from the repository root; this leaves the PostgreSQL data volume intact.
 
 ---
 
