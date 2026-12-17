@@ -1,4 +1,4 @@
-name: Java Spring Boot CI
+name: Full-Stack Todo CI/CD
 
 on:
   push:
@@ -6,9 +6,20 @@ on:
   pull_request:
     branches: [ "main" ]
 
+permissions:
+  contents: read
+  packages: write # Kailangan para makapag-push ang CD job sa GitHub Container Registry (ghcr.io)
+
 jobs:
-  build-and-test:
+  # ==========================================
+  # JOB 1: CI para sa Spring Boot Backend
+  # ==========================================
+  backend-ci:
+    name: Backend CI (JUnit Tests)
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./todo-api
 
     steps:
       - name: Checkout repository code
@@ -20,7 +31,72 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
           cache: maven
+          cache-dependency-path: todo-api/pom.xml
 
       - name: Run JUnit Tests with Maven
-        working-directory: ./todo-api
         run: mvn -B test
+
+  # ==========================================
+  # JOB 2: CI para sa ReactJS Frontend
+  # ==========================================
+  frontend-ci:
+    name: Frontend CI (React Build Check)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./todo-web
+
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: todo-web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build React production bundle
+        run: npm run build
+
+  # ==========================================
+  # JOB 3: CD (Build & Push Docker Images)
+  # ==========================================
+  docker-cd:
+    name: CD (Publish Docker Images to GHCR)
+    runs-on: ubuntu-latest
+    needs: [backend-ci, frontend-ci] # Tatakbo lang kapag pasado pareho ang CI jobs!
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v5
+
+      - name: Convert repository owner to lowercase
+        id: repo
+        run: echo "owner=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push todo-api Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./todo-api
+          push: true
+          tags: ghcr.io/${{ steps.repo.outputs.owner }}/todo-api:latest
+
+      - name: Build and push todo-web Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./todo-web
+          push: true
+          tags: ghcr.io/${{ steps.repo.outputs.owner }}/todo-web:latest
