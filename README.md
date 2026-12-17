@@ -1,6 +1,6 @@
 # Spring Boot Todo API
 
-![Java CI](https://github.com/Jmar96/Learn_SpringBoot/actions/workflows/ci.yml/badge.svg)
+![Full-Stack CI/CD](https://github.com/Jmar96/Learn_SpringBoot/actions/workflows/ci.yml/badge.svg)
 
 A simple RESTful API project built with Spring Boot to learn and practice backend development concepts such as CRUD operations, layered architecture, exception handling, DTOs, and database integration.
 
@@ -19,7 +19,7 @@ Current objectives:
 - Connect Spring Boot to a database
 - Practice clean code and project structure
 - Write JUnit 5 tests
-- Run automated tests with GitHub Actions CI
+- Automate backend and frontend checks and publish Docker images with GitHub Actions CI/CD
 - Secure API endpoints with Spring Security and JWT authentication
 - Build a React.js web app with Vite to view and manage Todos
 
@@ -28,7 +28,6 @@ Future objectives:
 - Add Integration Testing
 - Implement API documentation using Swagger/OpenAPI
 - Deploy the application to a cloud platform
-- Add continuous deployment (CD) pipelines
 
 ---
 
@@ -45,7 +44,7 @@ Future objectives:
 - Request and Response DTOs
 - Layered Architecture
 - JUnit 5 Unit Testing
-- GitHub Actions Continuous Integration
+- Full-Stack GitHub Actions CI/CD
 - Docker Desktop Containerization
 - Spring Security with stateless JWT authentication
 - User registration, login, and logout
@@ -59,7 +58,6 @@ Future objectives:
 - Pagination
 - Sorting
 - Search Functionality
-- Continuous Deployment
 
 ---
 
@@ -69,7 +67,7 @@ Future objectives:
 Learn_SpringBoot/
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                         # Runs Maven tests on pushes and pull requests to main
+│       └── ci.yml                         # Tests/builds both apps and publishes Docker images to GHCR
 ├── .gitignore                              # Excludes generated Java/build artifacts
 ├── README.md                              # Project overview, setup, API, Docker, and CI documentation
 ├── docker-compose.yml                     # Runs the PostgreSQL, Spring Boot API, and React/Nginx services
@@ -219,18 +217,17 @@ Current tests cover application startup and service behavior. Additional reposit
 
 ---
 
-## ⚙️ Continuous Integration
+## ⚙️ Continuous Integration and Deployment (CI/CD)
 
-GitHub Actions automatically runs the JUnit test suite for every push or pull request targeting the `main` branch.
+The full-stack GitHub Actions CI/CD workflow runs on every push or pull request targeting `main`.
 
-The CI workflow is defined in `.github/workflows/ci.yml` and:
+The workflow is defined in `.github/workflows/ci.yml` and:
 
-- Checks out the repository
-- Sets up Java 21 using Temurin
-- Caches Maven dependencies
-- Runs `mvn -B test` from the `todo-api` module
+- Runs the backend JUnit tests with Java 21 and Maven
+- Installs frontend dependencies with Node.js 22 and builds the React production bundle
+- On pushes to `main`, publishes the backend and frontend Docker images to GitHub Container Registry (GHCR), but only after both CI jobs pass
 
-The CI status badge at the top of this README shows whether the latest workflow run passed or failed.
+The workflow automates testing, building, and publishing version-tagged `latest` images; deployment of those images to a running host is not included. The status badge at the top of this README shows whether the latest workflow run passed or failed.
 
 ---
 
@@ -340,12 +337,11 @@ Stop the Vite server with `Ctrl+C`. To stop the Compose services, run `docker co
 - ✅ Exception Handling
 - ✅ Layered Architecture
 - ✅ JUnit Testing
-- ✅ GitHub Actions CI
+- ✅ Full-Stack GitHub Actions CI/CD
 - ✅ Docker Desktop
 - ✅ Spring Security
 - ✅ JWT Authentication
 - ✅ React.js + Vite Web App
-- ⏳ Continuous Deployment
 
 ---
 
